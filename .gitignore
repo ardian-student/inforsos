@@ -1,0 +1,5 @@
+inforsos/
+results/
+__pycache__/
+*.pyc
+db.sqlite3
