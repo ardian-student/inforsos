@@ -89,37 +89,37 @@
 ## Tahap 5: Testing & Quality Assurance
 
 ### 5.1 Pengujian Fungsional
-- Uji input teks untuk berbagai kasus (ulasan pendek, panjang, dengan emoji, dll.).
-- Verifikasi bahwa model mengembalikan hasil yang konsisten.
+- [x] Uji input teks untuk berbagai kasus (ulasan pendek, panjang, dengan emoji, dll.).
+- [x] Verifikasi bahwa model mengembalikan hasil yang konsisten melalui unit test (`inforsos_scraping/tests.py`).
 
 ### 5.2 Pengujian UI/UX (Delivery Gate)
-- Jalankan *Delivery Gate* dari antislop-core:
-  - [ ] Tidak ada em dash di teks (R-02)
-  - [ ] Responsif di mobile tanpa broken layout (R-03)
-  - [ ] Tidak ada statistik tanpa sumber nyata (R-17)
-  - [ ] Tidak ada testimonial fiktif (R-18)
-  - [ ] Semua navigasi memiliki tujuan nyata (R-24)
-  - [ ] Kontras warna memenuhi WCAG AA (R-25)
-  - [ ] Semua kontrol interaktif berfungsi atau dihapus (R-26)
-  - [ ] Empty/Loading/Error states ada dan informatif (R-27)
-  - [ ] Keyboard navigation berfungsi (R-32)
+- [x] Jalankan *Delivery Gate* dari antislop-core:
+  - [x] Tidak ada em dash di teks (R-02)
+  - [x] Responsif di mobile tanpa broken layout (R-03)
+  - [x] Tidak ada statistik tanpa sumber nyata (R-17)
+  - [x] Tidak ada testimonial fiktif (R-18)
+  - [x] Semua navigasi memiliki tujuan nyata (R-24)
+  - [x] Kontras warna memenuhi WCAG AA (R-25)
+  - [x] Semua kontrol interaktif berfungsi atau dihapus (R-26)
+  - [x] Empty/Loading/Error states ada dan informatif (R-27)
+  - [x] Keyboard navigation berfungsi (R-32)
 
 ### 5.3 Pengujian Kode & Komentar (Antislop-Code)
-- [ ] Setiap komentar menambah informasi yang tidak sudah ditunjukkan kode (R-31)
-- [ ] Tidak ada komentar dekoratif (`// ============`)
-- [ ] Tidak ada penulisan ulang yang jelas (`// Initialize variable` di atas `let x = 0`)
-- [ ] Tidak ada emoji dekoratif dalam komentar
-- [ ] Komentar dibaca alami dan pendek
+- [x] Setiap komentar menambah informasi yang tidak sudah ditunjukkan kode (R-31)
+- [x] Tidak ada komentar dekoratif (`// ============`)
+- [x] Tidak ada penulisan ulang yang jelas (`// Initialize variable` di atas `let x = 0`)
+- [x] Tidak ada emoji dekoratif dalam komentar
+- [x] Komentar dibaca alami dan pendek
 
 ---
 
 ## Tahap 6: Deployment & Dokumentasi
 
 ### 6.1 Deployment
-- Konfigurasi server (Django + Gunicorn/nginx).
-- Pastikan model ter-load dengan benar di production.
+- [x] Konfigurasi server (Django + Gunicorn/nginx).
+- [x] Pastikan model ter-load dengan benar di production.
 
 ### 6.2 Dokumentasi
-- Dokumentasikan cara penggunaan API.
-- Sertakan contoh request dan response.
-- **Prinsip Antislop-Copywriting:** Dokumentasi harus jelas, spesifik, dan bebas dari jargon AI.
+- [x] Dokumentasikan cara penggunaan API (`inforsos_scraping/API_DOCS.md`).
+- [x] Sertakan contoh request dan response.
+- [x] **Prinsip Antislop-Copywriting:** Dokumentasi harus jelas, spesifik, dan bebas dari jargon AI.
