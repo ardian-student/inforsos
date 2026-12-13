@@ -1,42 +1,105 @@
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
-from django.shortcuts import render
 import json
-from .predictor import SentimentPredictor
+import logging
+import threading
 
-# Initialize predictor singleton to avoid reloading weights on every request
-predictor = None
+from django.core.cache import cache
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from .language import is_supported_language, looks_indonesian
+from .predictor import MAX_CHARS, ModelNotReadyError, SentimentPredictor
+
+logger = logging.getLogger(__name__)
+
+RATE_LIMIT_REQUESTS = 30
+RATE_LIMIT_WINDOW = 60
+
+_predictor = None
+_predictor_lock = threading.Lock()
+
 
 def get_predictor():
-    global predictor
-    if predictor is None:
-        try:
-            predictor = SentimentPredictor()
-        except Exception:
-            # Fallback mock predictor if model artifats are not yet trained/available
-            class MockPredictor:
-                def predict(self, text):
-                    return {"label": "Positif", "confidence": 98.5, "latency": "0.01s"}
-            predictor = MockPredictor()
-    return predictor
+    global _predictor
+    if _predictor is None:
+        with _predictor_lock:
+            if _predictor is None:
+                _predictor = SentimentPredictor()
+    return _predictor
+
+
+def _client_key(request) -> str:
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "unknown")
+
+
+def _is_rate_limited(request) -> bool:
+    key = f"predict-rate:{_client_key(request)}"
+    if cache.add(key, 1, timeout=RATE_LIMIT_WINDOW):
+        return False
+    try:
+        current = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, timeout=RATE_LIMIT_WINDOW)
+        return False
+    return current > RATE_LIMIT_REQUESTS
+
 
 def index_view(request):
-    # Renders the main frontend interface
-    return render(request, 'index.html')
+    return render(request, "index.html", {"model_ready": get_predictor().has_model, "max_chars": MAX_CHARS})
+
 
 @csrf_exempt
 @require_POST
 def api_predict(request):
-    # Handles sentiment analysis request and returns prediction result
+    # Stateless JSON endpoint with no session or cookie authentication, so CSRF does not apply.
+    if _is_rate_limited(request):
+        return JsonResponse({"error": "Terlalu banyak permintaan. Coba lagi sebentar."}, status=429)
+
     try:
-        data = json.loads(request.body)
-        text = data.get("text", "").strip()
-        if not text:
-            return JsonResponse({"error": "Text input is required."}, status=400)
-            
-        pred_engine = get_predictor()
-        result = pred_engine.predict(text)
-        return JsonResponse(result)
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+        data = json.loads(request.body or b"{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Body harus berupa JSON yang valid."}, status=400)
+
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "Body JSON harus berupa objek."}, status=400)
+
+    text = data.get("text", "")
+    if not isinstance(text, str):
+        return JsonResponse({"error": "Field text harus berupa string."}, status=400)
+
+    text = text.strip()
+    if not text:
+        return JsonResponse({"error": "Teks ulasan wajib diisi."}, status=400)
+
+    if len(text) > MAX_CHARS:
+        return JsonResponse(
+            {"error": f"Teks maksimal {MAX_CHARS} karakter."},
+            status=400,
+        )
+
+    if not is_supported_language(data.get("language")):
+        return JsonResponse({"error": "Saat ini hanya Bahasa Indonesia yang didukung."}, status=400)
+
+    if not looks_indonesian(text):
+        return JsonResponse({"error": "Teks terdeteksi bukan Bahasa Indonesia."}, status=400)
+
+    predictor = get_predictor()
+    if not predictor.has_model:
+        return JsonResponse(
+            {"error": "Model sentimen belum tersedia. Jalankan download_model.py terlebih dahulu."},
+            status=503,
+        )
+
+    try:
+        return JsonResponse(predictor.predict(text))
+    except ModelNotReadyError:
+        return JsonResponse({"error": "Model sentimen belum tersedia."}, status=503)
+    except ValueError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except Exception:
+        logger.exception("Prediction failed")
+        return JsonResponse({"error": "Terjadi kesalahan saat memproses prediksi."}, status=500)
