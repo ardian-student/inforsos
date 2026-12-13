@@ -35,6 +35,19 @@ Untuk CPU saja di Linux, PyTorch bisa diinstal dari indeks khusus agar tidak men
 python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 ```
 
+### Menjalankan dengan Gunicorn
+
+`runserver` hanya untuk pengembangan. Untuk pemakaian bersama, jalankan Gunicorn dengan satu worker supaya model tidak dimuat berkali-kali ke RAM:
+
+```bash
+cd inforsos_scraping
+DJANGO_DEBUG=false DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost \
+  ../inforsos/bin/gunicorn inforsos_scraping.wsgi:application \
+  --workers 1 --bind 0.0.0.0:8000 --timeout 120
+```
+
+`--timeout 120` diperlukan karena permintaan pertama memuat model sekitar 500 MB.
+
 Jika punya GPU NVIDIA dan ingin akselerasi, ganti `cpu` dengan `cu121` atau versi CUDA yang sesuai.
 
 ## Menjalankan di Windows
