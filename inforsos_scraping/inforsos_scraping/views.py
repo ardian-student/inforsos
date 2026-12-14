@@ -20,6 +20,7 @@ _predictor = None
 _predictor_lock = threading.Lock()
 
 
+# Fungsi untuk mengambil instance model prediksi (singleton pattern) agar model hanya dimuat sekali ke memori
 def get_predictor():
     global _predictor
     if _predictor is None:
@@ -29,6 +30,7 @@ def get_predictor():
     return _predictor
 
 
+# Fungsi helper untuk mendeteksi IP address atau identitas klien pengakses API
 def _client_key(request) -> str:
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
     if forwarded:
@@ -36,6 +38,7 @@ def _client_key(request) -> str:
     return request.META.get("REMOTE_ADDR", "unknown")
 
 
+# Fungsi untuk membatasi jumlah permintaan (rate limiting) guna mencegah spam request ke server
 def _is_rate_limited(request) -> bool:
     key = f"predict-rate:{_client_key(request)}"
     if cache.add(key, 1, timeout=RATE_LIMIT_WINDOW):
@@ -48,10 +51,12 @@ def _is_rate_limited(request) -> bool:
     return current > RATE_LIMIT_REQUESTS
 
 
+# Method/View utama untuk merender halaman antarmuka web (UI) utama
 def index_view(request):
     return render(request, "index.html", {"model_ready": get_predictor().has_model, "max_chars": MAX_CHARS})
 
 
+# Method/API Endpoint utama yang dipanggil saat pengguna mengirim ulasan untuk dianalisis sentimennya
 @csrf_exempt
 @require_POST
 def api_predict(request):

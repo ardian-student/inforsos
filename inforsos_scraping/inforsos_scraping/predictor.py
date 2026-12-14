@@ -17,8 +17,9 @@ class ModelNotReadyError(RuntimeError):
 
 
 class SentimentPredictor:
-    """Loads the Indonesian sentiment model once and serves binary predictions."""
+    """Kelas utama untuk memuat model Transformer dan memproses prediksi sentimen biner."""
 
+    # Method inisialisasi: Mengatur konfigurasi perangkat (CPU/GPU), direktori model, dan memanggil proses _load()
     def __init__(self, model_path=None, max_chars: int = MAX_CHARS):
         self.model_path = Path(model_path) if model_path else DEFAULT_MODEL_DIR
         self.max_chars = max_chars
@@ -30,6 +31,7 @@ class SentimentPredictor:
         self.negative_index = None
         self._load()
 
+    # Method internal untuk memuat Tokenizer dan Model Fine-Tuned (IndoBERT) dari direktori penyimpanan lokal
     def _load(self):
         if not self.model_path.is_dir():
             logger.warning("Model directory not found: %s", self.model_path)
@@ -50,6 +52,7 @@ class SentimentPredictor:
             self.tokenizer = None
             self.model = None
 
+    # Method untuk mencocokkan indeks label kelas model (memetakan label Positif dan Negatif)
     def _resolve_label_indices(self):
         id2label = getattr(self.model.config, "id2label", None) or {}
         for index, label in id2label.items():
@@ -62,6 +65,7 @@ class SentimentPredictor:
         if self.positive_index is None or self.negative_index is None:
             raise ValueError(f"Model labels must contain positive and negative classes, got {id2label}")
 
+    # Method untuk menghitung skor probabilitas biner antara sentimen positif dan negatif
     def _binary_score(self, probabilities):
         positive = float(probabilities[self.positive_index].item())
         negative = float(probabilities[self.negative_index].item())
@@ -70,6 +74,7 @@ class SentimentPredictor:
             return 0.5
         return positive / total
 
+    # Method utama yang menjalankan inferensi: Tokenisasi teks ulasan -> Evaluasi Model Transformer -> Mengembalikan Hasil & Confidence Score
     def predict(self, text: str):
         if not self.has_model:
             raise ModelNotReadyError("Model sentimen belum tersedia.")

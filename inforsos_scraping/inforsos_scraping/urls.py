@@ -19,7 +19,10 @@ from django.urls import path
 from inforsos_scraping.views import api_predict, index_view
 
 urlpatterns = [
+    # Route untuk halaman utama antarmuka web (UI)
     path('', index_view, name='index'),
+    # Route untuk halaman panel admin Django
     path('admin/', admin.site.urls),
+    # Route untuk endpoint API prediksi sentimen ulasan
     path('api/predict/', api_predict, name='api_predict'),
 ]

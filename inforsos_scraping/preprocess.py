@@ -11,6 +11,7 @@ DEFAULT_INPUT = BASE_DIR / "data" / "raw_reviews.csv"
 DEFAULT_OUTPUT = BASE_DIR / "data" / "processed_reviews.csv"
 
 
+# Method untuk membersihkan teks ulasan (menghapus URL, mention, simbol, dan mengubah teks menjadi huruf kecil)
 def clean_text(text: str) -> str:
     if not isinstance(text, str):
         return ""
@@ -21,6 +22,7 @@ def clean_text(text: str) -> str:
     return text.lower().strip()
 
 
+# Method untuk menyeimbangkan jumlah dataset kelas positif dan negatif secara proporsional
 def balance_dataset(df: pd.DataFrame, target_count: int = 2000) -> pd.DataFrame:
     negative = df[df["label"] == 0]
     positive = df[df["label"] == 1]
@@ -32,6 +34,7 @@ def balance_dataset(df: pd.DataFrame, target_count: int = 2000) -> pd.DataFrame:
     return pd.concat([negative, positive]).sample(frac=1, random_state=42).reset_index(drop=True)
 
 
+# Method pipeline utama untuk menjalankan pembersihan, filtering ulasan (bintang 1 & 5), dan penyimpanan dataset
 def preprocess_pipeline(input_csv, output_csv, balance: bool = False, target_count: int = 2000):
     df = pd.read_csv(input_csv)
     review_column = "content" if "content" in df.columns else "review"
