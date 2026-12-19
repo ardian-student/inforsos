@@ -8,12 +8,14 @@
         :root {
             --bg-main: #101828;
             --surface: #1E293B;
+            --surface-soft: #172033;
             --primary: #2563EB;
             --accent: #38BDF8;
             --text-main: #F8FAFC;
             --text-muted: #94A3B8;
             --danger: #EF4444;
             --success: #22C55E;
+            --border: #334155;
         }
 
         * {
@@ -27,34 +29,62 @@
             color: var(--text-main);
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
+            padding: 2rem 1.5rem;
         }
 
-        .container {
+        .page {
             width: 100%;
-            max-width: 600px;
-            background-color: var(--surface);
-            border: 1px solid rgba(56, 189, 248, 0.1);
-            border-radius: 12px;
-            padding: 2rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
         }
 
         h1 {
-            font-size: 1.5rem;
+            font-size: 1.75rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
-            color: var(--text-main);
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
         }
 
         p.subtitle {
             color: var(--text-muted);
             font-size: 0.95rem;
-            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            border-radius: 14px;
+            padding: 1.75rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-heading {
+            margin-bottom: 1.25rem;
+        }
+
+        .card-heading p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .model-warning {
+            background-color: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #FECACA;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
         }
 
         .form-group {
@@ -66,23 +96,27 @@
             font-size: 0.875rem;
             font-weight: 500;
             margin-bottom: 0.5rem;
-            color: var(--text-main);
         }
 
-        textarea {
+        textarea,
+        input[type="file"] {
             width: 100%;
-            min-height: 120px;
             background-color: var(--bg-main);
             color: var(--text-main);
-            border: 1px solid #334155;
+            border: 1px solid var(--border);
             border-radius: 8px;
             padding: 0.75rem;
             font-size: 1rem;
+        }
+
+        textarea {
+            min-height: 120px;
             resize: vertical;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        textarea:focus {
+        textarea:focus,
+        input[type="file"]:focus-visible {
             outline: none;
             border-color: var(--accent);
             box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
@@ -101,8 +135,13 @@
             transition: background-color 0.2s;
         }
 
-        button:hover {
+        button:hover:not(:disabled) {
             background-color: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         button:focus-visible {
@@ -110,14 +149,30 @@
             outline-offset: 2px;
         }
 
-        /* UI States Container */
+        button.secondary {
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background-color: rgba(56, 189, 248, 0.1);
+        }
+
+        .hint {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
         .state-container {
-            margin-top: 1.5rem;
+            margin-top: 1.25rem;
             display: none;
-            border-radius: 8px;
+            border-radius: 10px;
             padding: 1rem;
             background-color: var(--bg-main);
-            border: 1px solid #334155;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
         }
 
         .state-container.active {
@@ -125,92 +180,607 @@
         }
 
         .loading-state {
-            text-align: center;
             color: var(--text-muted);
         }
 
-        .result-state .badge {
+        .error-state {
+            color: #FCA5A5;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .result-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
             display: inline-block;
             padding: 0.25rem 0.75rem;
             border-radius: 9999px;
             font-weight: 600;
-            font-size: 0.875rem;
-            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
         }
 
         .badge.positif {
             background-color: rgba(34, 197, 94, 0.2);
-            color: var(--success);
-            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86EFAC;
+            border: 1px solid rgba(34, 197, 94, 0.45);
         }
 
         .badge.negatif {
             background-color: rgba(239, 68, 68, 0.2);
-            color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+        }
+
+        .badge.gagal {
+            background-color: rgba(148, 163, 184, 0.18);
+            color: #CBD5E1;
+            border: 1px solid rgba(148, 163, 184, 0.4);
         }
 
         .metric-row {
             display: flex;
-            justify-content: space-between;
-            font-size: 0.875rem;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
+        }
+
+        .metric-row strong {
+            color: var(--text-main);
+        }
+
+        .probability {
+            margin-top: 0.9rem;
+        }
+
+        .probability-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .probability-labels strong {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar-track {
+            height: 10px;
+            border-radius: 9999px;
+            background-color: #0B1220;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .bar-fill {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 9999px;
+            transition: width 0.4s ease;
+        }
+
+        .bar-fill.positif {
+            background-color: var(--success);
+        }
+
+        .bar-fill.negatif {
+            background-color: var(--danger);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .summary-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .summary-card span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .summary-card strong {
+            font-size: 1.5rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-card small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .chart-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .chart-card h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.85rem;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 4.5rem minmax(0, 1fr) 5.5rem;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.82rem;
+        }
+
+        .chart-value {
+            text-align: right;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .donut-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .donut {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: conic-gradient(var(--success) 0 0, var(--danger) 0 0);
+            position: relative;
+        }
+
+        .donut::after {
+            content: "";
+            position: absolute;
+            inset: 24px;
+            border-radius: 50%;
+            background-color: var(--bg-main);
+        }
+
+        .donut-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .donut-center strong {
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .legend {
+            list-style: none;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .legend li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .legend .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot.positif {
+            background-color: var(--success);
+        }
+
+        .dot.negatif {
+            background-color: var(--danger);
+        }
+
+        .wordclouds {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .wordcloud-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .wordcloud-card figcaption {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+
+        .wordcloud-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .wordcloud-empty {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            padding: 2rem 0.5rem;
+            text-align: center;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            max-height: 21rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            min-width: 560px;
+        }
+
+        th,
+        td {
+            padding: 0.65rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background-color: var(--surface-soft);
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        td.text-cell {
+            min-width: 240px;
+            color: var(--text-main);
+        }
+
+        td.number-cell {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .table-note {
+            color: var(--text-muted);
+            font-size: 0.78rem;
             margin-top: 0.5rem;
         }
 
-        .error-state {
-            color: var(--danger);
-            font-size: 0.875rem;
+        .output-actions {
+            margin-top: 1rem;
+        }
+
+        #batch-output {
+            margin-top: 1.5rem;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 760px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1.25rem 1rem;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .chart-row {
+                grid-template-columns: 3.75rem minmax(0, 1fr) 4.75rem;
+            }
+
+            .donut-wrap {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Analisis Sentimen Ulasan</h1>
-        <p class="subtitle">Masukkan ulasan aplikasi untuk memprediksi sentimen secara instan.</p>
-        
-        <form id="sentiment-form">
-            <div class="form-group">
-                <label for="review-text">Teks Ulasan</label>
-                <textarea id="review-text" placeholder="Tulis atau tempel ulasan di sini..." required></textarea>
+    <div class="page">
+        <header class="page-header">
+            <h1>Analisis Sentimen Ulasan</h1>
+            <p class="subtitle">Prediksi sentimen ulasan Bahasa Indonesia dengan model IndoBERT.</p>
+        </header>
+
+        {% if not model_ready %}
+        <p class="model-warning" role="status">Model sentimen belum tersedia. Letakkan artefak model di <code>results/final_model/</code> lalu restart server.</p>
+        {% endif %}
+
+        <section class="card" aria-labelledby="single-heading">
+            <div class="card-heading">
+                <h2 id="single-heading">Prediksi Teks Tunggal</h2>
+                <p>Masukkan satu ulasan untuk melihat label beserta probabilitas kedua kelas.</p>
             </div>
-            <button type="submit" id="submit-btn">Analisis Sentimen</button>
-        </form>
 
-        <!-- Loading State -->
-        <div id="loading-state" class="state-container loading-state">
-            Menganalisis sentimen...
-        </div>
+            <form id="sentiment-form">
+                <div class="form-group">
+                    <label for="review-text">Teks Ulasan</label>
+                    <textarea id="review-text" maxlength="{{ max_chars }}" placeholder="Tulis atau tempel ulasan di sini..." required></textarea>
+                </div>
+                <button type="submit" id="submit-btn">Analisis Sentimen</button>
+            </form>
 
-        <!-- Result State -->
-        <div id="result-state" class="state-container result-state">
-            <div id="sentiment-badge" class="badge">Positif</div>
-            <div class="metric-row">
-                <span>Skor Keyakinan: <strong id="confidence-val">0%</strong></span>
-                <span>Waktu Proses: <strong id="latency-val">0s</strong></span>
+            <div id="loading-state" class="state-container loading-state">
+                Menganalisis sentimen...
             </div>
-        </div>
 
-        <!-- Error State -->
-        <div id="error-state" class="state-container error-state">
-            Terjadi kesalahan saat memproses permintaan. Silakan coba lagi.
-        </div>
+            <div id="result-state" class="state-container">
+                <div class="result-head">
+                    <span id="sentiment-badge" class="badge">Positif</span>
+                    <div class="metric-row">
+                        <span>Skor keyakinan: <strong id="confidence-val">0%</strong></span>
+                        <span>Waktu proses: <strong id="latency-val">0s</strong></span>
+                    </div>
+                </div>
+
+                <div class="probability">
+                    <div class="probability-labels">
+                        <span>Positif</span>
+                        <strong id="prob-pos-val">0%</strong>
+                    </div>
+                    <div class="bar-track" id="prob-pos-bar" role="progressbar" aria-label="Probabilitas Positif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span class="bar-fill positif" id="prob-pos-fill"></span>
+                    </div>
+                </div>
+
+                <div class="probability">
+                    <div class="probability-labels">
+                        <span>Negatif</span>
+                        <strong id="prob-neg-val">0%</strong>
+                    </div>
+                    <div class="bar-track" id="prob-neg-bar" role="progressbar" aria-label="Probabilitas Negatif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span class="bar-fill negatif" id="prob-neg-fill"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="error-state" class="state-container error-state" role="alert">
+                Terjadi kesalahan saat memproses permintaan. Silakan coba lagi.
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="batch-heading">
+            <div class="card-heading">
+                <h2 id="batch-heading">Prediksi Batch dari CSV</h2>
+                <p>Unggah file CSV berisi kumpulan ulasan, lalu tinjau ringkasan, grafik, dan tabel hasilnya.</p>
+            </div>
+
+            <form id="batch-form">
+                <div class="form-group">
+                    <label for="batch-file">File CSV</label>
+                    <input type="file" id="batch-file" name="file" accept=".csv,text/csv" required>
+                    <p class="hint">Kolom teks harus bernama <code>text</code>, <code>ulasan</code>, atau <code>review</code>. Maksimal {{ max_batch_rows }} baris dan {{ max_batch_mb }} MB, encoding UTF-8.</p>
+                </div>
+                <button type="submit" id="batch-submit">Analisis File</button>
+            </form>
+
+            <div id="batch-loading" class="state-container loading-state">
+                Memproses file CSV...
+            </div>
+
+            <div id="batch-error" class="state-container error-state" role="alert"></div>
+
+            <div id="batch-output" hidden>
+                <div class="summary-grid" aria-label="Ringkasan hasil prediksi">
+                    <div class="summary-card">
+                        <span>Total ulasan</span>
+                        <strong id="summary-total">0</strong>
+                    </div>
+                    <div class="summary-card">
+                        <span>Positif</span>
+                        <strong id="summary-positif">0</strong>
+                        <small id="summary-positif-pct">0% dari total</small>
+                    </div>
+                    <div class="summary-card">
+                        <span>Negatif</span>
+                        <strong id="summary-negatif">0</strong>
+                        <small id="summary-negatif-pct">0% dari total</small>
+                    </div>
+                    <div class="summary-card">
+                        <span>Gagal diproses</span>
+                        <strong id="summary-gagal">0</strong>
+                        <small id="summary-gagal-detail">0 kosong, 0 duplikat</small>
+                    </div>
+                </div>
+
+                <div class="charts">
+                    <div class="chart-card">
+                        <h3>Proporsi sentimen</h3>
+                        <div class="chart-row">
+                            <span>Positif</span>
+                            <div class="bar-track" role="progressbar" aria-label="Proporsi Positif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="chart-pos-bar">
+                                <span class="bar-fill positif" id="chart-pos-fill"></span>
+                            </div>
+                            <span class="chart-value" id="chart-pos-value">0 (0%)</span>
+                        </div>
+                        <div class="chart-row">
+                            <span>Negatif</span>
+                            <div class="bar-track" role="progressbar" aria-label="Proporsi Negatif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="chart-neg-bar">
+                                <span class="bar-fill negatif" id="chart-neg-fill"></span>
+                            </div>
+                            <span class="chart-value" id="chart-neg-value">0 (0%)</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Komposisi sentimen</h3>
+                        <div class="donut-wrap">
+                            <div class="donut" id="donut" role="img" aria-label="Komposisi sentimen">
+                                <div class="donut-center">
+                                    <strong id="donut-total">0</strong>
+                                    <span>ulasan</span>
+                                </div>
+                            </div>
+                            <ul class="legend">
+                                <li><span class="dot positif"></span><span id="legend-positif">Positif 0 (0%)</span></li>
+                                <li><span class="dot negatif"></span><span id="legend-negatif">Negatif 0 (0%)</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wordclouds">
+                    <figure class="wordcloud-card">
+                        <figcaption>Kata pada ulasan positif</figcaption>
+                        <img id="wordcloud-positif" alt="WordCloud kata yang sering muncul pada ulasan positif" hidden>
+                        <p class="wordcloud-empty" id="wordcloud-positif-empty">Kata unik belum cukup untuk membuat WordCloud.</p>
+                    </figure>
+                    <figure class="wordcloud-card">
+                        <figcaption>Kata pada ulasan negatif</figcaption>
+                        <img id="wordcloud-negatif" alt="WordCloud kata yang sering muncul pada ulasan negatif" hidden>
+                        <p class="wordcloud-empty" id="wordcloud-negatif-empty">Kata unik belum cukup untuk membuat WordCloud.</p>
+                    </figure>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">No</th>
+                                <th scope="col">Teks ulasan</th>
+                                <th scope="col">Sentimen</th>
+                                <th scope="col">Keyakinan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preview-body"></tbody>
+                    </table>
+                </div>
+                <p class="table-note" id="preview-note"></p>
+
+                <div class="output-actions">
+                    <button type="button" class="secondary" id="download-btn" disabled>Unduh Hasil (CSV)</button>
+                </div>
+            </div>
+        </section>
     </div>
 
     <script>
+        const WORDCLOUD_MIN_WORDS = 3;
+
         const form = document.getElementById('sentiment-form');
         const reviewText = document.getElementById('review-text');
+        const submitBtn = document.getElementById('submit-btn');
         const loadingState = document.getElementById('loading-state');
         const resultState = document.getElementById('result-state');
         const errorState = document.getElementById('error-state');
         const sentimentBadge = document.getElementById('sentiment-badge');
         const confidenceVal = document.getElementById('confidence-val');
         const latencyVal = document.getElementById('latency-val');
+        const probPosVal = document.getElementById('prob-pos-val');
+        const probNegVal = document.getElementById('prob-neg-val');
+        const probPosBar = document.getElementById('prob-pos-bar');
+        const probNegBar = document.getElementById('prob-neg-bar');
+        const probPosFill = document.getElementById('prob-pos-fill');
+        const probNegFill = document.getElementById('prob-neg-fill');
+
+        const batchForm = document.getElementById('batch-form');
+        const batchFile = document.getElementById('batch-file');
+        const batchSubmit = document.getElementById('batch-submit');
+        const batchLoading = document.getElementById('batch-loading');
+        const batchError = document.getElementById('batch-error');
+        const batchOutput = document.getElementById('batch-output');
+        const previewBody = document.getElementById('preview-body');
+        const previewNote = document.getElementById('preview-note');
+        const downloadBtn = document.getElementById('download-btn');
+
+        let batchResults = null;
+        let wordcloudUrls = [];
 
         function hideAllStates() {
             loadingState.classList.remove('active');
             resultState.classList.remove('active');
             errorState.classList.remove('active');
+        }
+
+        function showError(message) {
+            errorState.textContent = message;
+            errorState.classList.add('active');
+        }
+
+        function clampPercent(value) {
+            const number = Number(value);
+            if (!Number.isFinite(number)) return 0;
+            return Math.min(100, Math.max(0, number));
+        }
+
+        function setProgress(bar, fill, percent) {
+            const value = clampPercent(percent);
+            bar.setAttribute('aria-valuenow', String(value));
+            fill.style.width = value + '%';
+        }
+
+        function setProbabilities(probabilities, fallbackLabel, fallbackConfidence) {
+            const fallback = Number(fallbackConfidence) || 0;
+            const positive = probabilities && probabilities.Positif != null
+                ? Number(probabilities.Positif)
+                : (fallbackLabel === 'Positif' ? fallback : 100 - fallback);
+            const negative = probabilities && probabilities.Negatif != null
+                ? Number(probabilities.Negatif)
+                : 100 - positive;
+
+            probPosVal.textContent = positive + '%';
+            probNegVal.textContent = negative + '%';
+            setProgress(probPosBar, probPosFill, positive);
+            setProgress(probNegBar, probNegFill, negative);
         }
 
         form.addEventListener('submit', async function(e) {
@@ -220,6 +790,7 @@
 
             hideAllStates();
             loadingState.classList.add('active');
+            submitBtn.disabled = true;
 
             try {
                 const response = await fetch('/api/predict/', {
@@ -231,26 +802,233 @@
                     body: JSON.stringify({ text: text })
                 });
 
+                const data = await response.json().catch(() => ({}));
                 if (!response.ok) {
-                    throw new Error('Gagal terhubung ke server.');
+                    throw new Error(data.error || 'Permintaan gagal diproses.');
                 }
 
-                const data = await response.json();
-                
                 hideAllStates();
                 resultState.classList.add('active');
-                
+
                 const isPos = data.label.toLowerCase() === 'positif';
                 sentimentBadge.className = 'badge ' + (isPos ? 'positif' : 'negatif');
                 sentimentBadge.textContent = data.label;
                 confidenceVal.textContent = data.confidence + '%';
                 latencyVal.textContent = data.latency;
-
+                setProbabilities(data.probabilities, data.label, data.confidence);
             } catch (err) {
                 hideAllStates();
-                errorState.classList.add('active');
+                showError(err.message || 'Terjadi kesalahan saat memproses permintaan.');
+            } finally {
+                loadingState.classList.remove('active');
+                submitBtn.disabled = false;
             }
         });
+
+        batchForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const file = batchFile.files[0];
+            if (!file) return;
+
+            batchError.classList.remove('active');
+            batchOutput.hidden = true;
+            batchLoading.classList.add('active');
+            batchSubmit.disabled = true;
+
+            const payload = new FormData();
+            payload.append('file', file);
+
+            try {
+                const response = await fetch('/api/batch/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                    body: payload
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(data.error || 'File gagal diproses.');
+                }
+
+                renderBatchResult(data);
+            } catch (err) {
+                batchError.textContent = err.message || 'Terjadi kesalahan saat memproses file.';
+                batchError.classList.add('active');
+            } finally {
+                batchLoading.classList.remove('active');
+                batchSubmit.disabled = false;
+            }
+        });
+
+        function renderBatchResult(data) {
+            batchResults = data;
+            batchOutput.hidden = false;
+
+            const summary = data.summary;
+            const total = summary.total || 0;
+            const posPct = total ? (summary.positif / total) * 100 : 0;
+            const negPct = total ? (summary.negatif / total) * 100 : 0;
+
+            document.getElementById('summary-total').textContent = total;
+            document.getElementById('summary-positif').textContent = summary.positif;
+            document.getElementById('summary-negatif').textContent = summary.negatif;
+            document.getElementById('summary-gagal').textContent = summary.gagal;
+            document.getElementById('summary-positif-pct').textContent = formatPercent(posPct) + ' dari total';
+            document.getElementById('summary-negatif-pct').textContent = formatPercent(negPct) + ' dari total';
+            document.getElementById('summary-gagal-detail').textContent =
+                summary.kosong + ' kosong, ' + summary.duplikat + ' duplikat';
+
+            document.getElementById('chart-pos-value').textContent = summary.positif + ' (' + formatPercent(posPct) + ')';
+            document.getElementById('chart-neg-value').textContent = summary.negatif + ' (' + formatPercent(negPct) + ')';
+            setProgress(document.getElementById('chart-pos-bar'), document.getElementById('chart-pos-fill'), posPct);
+            setProgress(document.getElementById('chart-neg-bar'), document.getElementById('chart-neg-fill'), negPct);
+
+            const donut = document.getElementById('donut');
+            donut.style.background =
+                'conic-gradient(var(--success) 0 ' + posPct + '%, var(--danger) ' + posPct + '% 100%)';
+            donut.setAttribute(
+                'aria-label',
+                'Komposisi sentimen: Positif ' + summary.positif + ' ulasan, Negatif ' + summary.negatif + ' ulasan'
+            );
+            document.getElementById('donut-total').textContent = total;
+            document.getElementById('legend-positif').textContent = 'Positif ' + summary.positif + ' (' + formatPercent(posPct) + ')';
+            document.getElementById('legend-negatif').textContent = 'Negatif ' + summary.negatif + ' (' + formatPercent(negPct) + ')';
+
+            renderPreview(data.rows);
+            renderWordclouds(data.words);
+            downloadBtn.disabled = data.rows.length === 0;
+        }
+
+        function renderPreview(rows) {
+            previewBody.replaceChildren();
+
+            rows.forEach(function(row) {
+                const tr = document.createElement('tr');
+
+                const numberCell = document.createElement('td');
+                numberCell.className = 'number-cell';
+                numberCell.textContent = row.row;
+
+                const textCell = document.createElement('td');
+                textCell.className = 'text-cell';
+                textCell.textContent = row.text || '(kosong)';
+
+                const labelCell = document.createElement('td');
+                const badge = document.createElement('span');
+                if (row.label === 'Positif') {
+                    badge.className = 'badge positif';
+                    badge.textContent = 'Positif';
+                } else if (row.label === 'Negatif') {
+                    badge.className = 'badge negatif';
+                    badge.textContent = 'Negatif';
+                } else {
+                    badge.className = 'badge gagal';
+                    badge.textContent = 'Gagal';
+                }
+                labelCell.appendChild(badge);
+
+                const confidenceCell = document.createElement('td');
+                confidenceCell.className = 'number-cell';
+                confidenceCell.textContent = row.error ? row.error : row.confidence + '%';
+
+                tr.append(numberCell, textCell, labelCell, confidenceCell);
+                previewBody.appendChild(tr);
+            });
+
+            if (rows.length > 5) {
+                previewNote.textContent = 'Menampilkan semua ' + rows.length + ' baris. Scroll di dalam tabel untuk melihat baris lainnya.';
+            } else {
+                previewNote.textContent = rows.length + ' baris ditampilkan.';
+            }
+        }
+
+        function renderWordclouds(words) {
+            wordcloudUrls.forEach(function(url) { URL.revokeObjectURL(url); });
+            wordcloudUrls = [];
+
+            loadWordcloud('Positif', words ? words.Positif : [], 'wordcloud-positif', 'wordcloud-positif-empty');
+            loadWordcloud('Negatif', words ? words.Negatif : [], 'wordcloud-negatif', 'wordcloud-negatif-empty');
+        }
+
+        async function loadWordcloud(label, words, imageId, emptyId) {
+            const image = document.getElementById(imageId);
+            const empty = document.getElementById(emptyId);
+            image.hidden = true;
+            image.removeAttribute('src');
+            empty.hidden = false;
+
+            if (!Array.isArray(words) || words.length < WORDCLOUD_MIN_WORDS) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/wordcloud/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ label: label, words: words })
+                });
+
+                if (!response.ok) return;
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                wordcloudUrls.push(url);
+                image.src = url;
+                image.hidden = false;
+                empty.hidden = true;
+            } catch (err) {
+                image.hidden = true;
+                empty.hidden = false;
+            }
+        }
+
+        function formatPercent(value) {
+            return (Math.round(value * 10) / 10) + '%';
+        }
+
+        downloadBtn.addEventListener('click', function() {
+            if (!batchResults) return;
+
+            const headers = batchResults.columns.concat(
+                ['label', 'confidence', 'prob_positif', 'prob_negatif', 'error']
+            );
+
+            const lines = [headers.map(csvValue).join(',')];
+            batchResults.rows.forEach(function(row) {
+                const values = batchResults.columns.map(function(column) {
+                    return row.fields[column] || '';
+                });
+                values.push(
+                    row.label || '',
+                    row.confidence == null ? '' : row.confidence,
+                    row.prob_positif == null ? '' : row.prob_positif,
+                    row.prob_negatif == null ? '' : row.prob_negatif,
+                    row.error || ''
+                );
+                lines.push(values.map(csvValue).join(','));
+            });
+
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'hasil-sentimen.csv';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        });
+
+        function csvValue(value) {
+            const text = String(value == null ? '' : value);
+            if (/[",\r\n]/.test(text)) {
+                return '"' + text.replace(/"/g, '""') + '"';
+            }
+            return text;
+        }
 
         function getCookie(name) {
             let cookieValue = null;
