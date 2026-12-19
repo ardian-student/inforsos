@@ -95,7 +95,7 @@ def api_predict(request):
     predictor = get_predictor()
     if not predictor.has_model:
         return JsonResponse(
-            {"error": "Model sentimen belum tersedia. Jalankan download_model.py terlebih dahulu."},
+            {"error": "Model sentimen belum tersedia. Letakkan artefak model di results/final_model/."},
             status=503,
         )
 

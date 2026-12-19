@@ -1,9 +1,9 @@
 # AGENTS.md
 
 ## Commands & Development Workflow
-- **Project Structure**: Monorepo/Multi-app structure containing Django backend project `inforsos_scraping/`.
-- **Environment**: Virtual environment located at `inforsos/`. Activate via `source inforsos/bin/activate`.
-- **Django Management**: Use `python inforsos_scraping/manage.py runserver`, `python inforsos_scraping/manage.py migrate`, etc.
+- **Project Structure**: Monorepo/Multi-app structure containing Django backend project `inforsos/`.
+- **Environment**: Virtual environment located at `venv/`. Activate via `source venv/bin/activate`.
+- **Django Management**: Use `python inforsos/manage.py runserver`, `python inforsos/manage.py migrate`, etc.
 
 ## Architecture & Conventions
 - **Backend**: Django (Python) handling routing, database models, and inference pipelines.
@@ -13,4 +13,4 @@
 ## Key Constraints & PRD Summary
 - **Dataset**: 40,000 balanced reviews from Google Play Store (20,000 Positive / 5-star, 20,000 Negative / 1-star).
 - **Languages**: Indonesian (ID) and English (ENG).
-- Refer to `inforsos_scraping/tasklist.md` for the full Product Requirement Document (PRD).
+- Refer to `inforsos/tasklist.md` for the full Product Requirement Document (PRD).

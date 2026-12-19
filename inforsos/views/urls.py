@@ -1,5 +1,5 @@
 """
-URL configuration for inforsos_scraping project.
+URL configuration for views project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/6.1/topics/http/urls/
@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from inforsos_scraping.views import api_predict, index_view
+from views.views import api_predict, index_view
 
 urlpatterns = [
     # Route untuk halaman utama antarmuka web (UI)
