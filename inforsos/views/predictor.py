@@ -74,6 +74,22 @@ class SentimentPredictor:
             return 0.5
         return positive / total
 
+    # Method untuk menyusun hasil akhir: label, confidence, dan probabilitas kedua kelas
+    def _format_result(self, positive_score: float, elapsed: float) -> dict:
+        positive_percent = round(positive_score * 100, 2)
+        negative_percent = round(100 - positive_percent, 2)
+        is_positive = positive_percent >= 50
+
+        return {
+            "label": "Positif" if is_positive else "Negatif",
+            "confidence": positive_percent if is_positive else negative_percent,
+            "latency": f"{elapsed:.3f}s",
+            "probabilities": {
+                "Positif": positive_percent,
+                "Negatif": negative_percent,
+            },
+        }
+
     # Method utama yang menjalankan inferensi: Tokenisasi teks ulasan -> Evaluasi Model Transformer -> Mengembalikan Hasil & Confidence Score
     def predict(self, text: str):
         if not self.has_model:
@@ -88,7 +104,7 @@ class SentimentPredictor:
             cleaned,
             return_tensors="pt",
             truncation=True,
-            max_length=512,
+            max_length=128,
         )
         inputs = {key: value.to(self.device) for key, value in inputs.items()}
 
@@ -97,11 +113,4 @@ class SentimentPredictor:
             probabilities = torch.softmax(logits, dim=1)[0]
 
         positive_score = self._binary_score(probabilities)
-        is_positive = positive_score >= 0.5
-        confidence = positive_score if is_positive else 1 - positive_score
-
-        return {
-            "label": "Positif" if is_positive else "Negatif",
-            "confidence": round(confidence * 100, 2),
-            "latency": f"{time.time() - start_time:.3f}s",
-        }
+        return self._format_result(positive_score, time.time() - start_time)

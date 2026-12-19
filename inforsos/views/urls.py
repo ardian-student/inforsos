@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from views.views import api_predict, index_view
+from views.views import api_batch, api_predict, api_wordcloud, index_view
 
 urlpatterns = [
     # Route untuk halaman utama antarmuka web (UI)
@@ -25,4 +25,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Route untuk endpoint API prediksi sentimen ulasan
     path('api/predict/', api_predict, name='api_predict'),
+    # Route untuk endpoint prediksi massal dari file CSV
+    path('api/batch/', api_batch, name='api_batch'),
+    # Route untuk endpoint pembuatan gambar WordCloud
+    path('api/wordcloud/', api_wordcloud, name='api_wordcloud'),
 ]
