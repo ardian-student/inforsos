@@ -28,10 +28,12 @@ INDONESIAN_STOPWORDS = frozenset(
 )
 
 
+# Error validasi khusus untuk pemrosesan file batch.
 class BatchError(ValueError):
     pass
 
 
+# Memvalidasi dan membaca file CSV, lalu mengembalikan kolom, baris data, dan kolom teks.
 def parse_csv(filename: str, content: bytes):
     name = (filename or "").lower()
     if not name.endswith(".csv"):
@@ -79,6 +81,7 @@ def parse_csv(filename: str, content: bytes):
     return columns, records, text_column
 
 
+# Menganalisis seluruh baris CSV: validasi teks, prediksi sentimen, dan rekap ringkasan.
 def analyze_records(columns, records, text_column, predictor):
     seen = {}
     rows = []
@@ -152,6 +155,7 @@ def analyze_records(columns, records, text_column, predictor):
     }
 
 
+# Mengumpulkan frekuensi kata per label dengan membuang stopword Indonesia.
 def collect_words(rows):
     buckets = {"Positif": Counter(), "Negatif": Counter()}
     for row in rows:

@@ -4,6 +4,7 @@ import os
 import sys
 
 
+# Titik masuk perintah manajemen Django (migrate, runserver, test, dll).
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'views.settings')

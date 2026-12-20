@@ -12,10 +12,12 @@ DEFAULT_MODEL_DIR = BASE_DIR / "results" / "final_model"
 MAX_CHARS = 1000
 
 
+# Error yang dilempar saat model sentimen belum tersedia atau gagal dimuat.
 class ModelNotReadyError(RuntimeError):
     pass
 
 
+# Kelas predictor aktif yang memuat IndoBERT dan menangani prediksi sentimen biner.
 class SentimentPredictor:
     """Kelas utama untuk memuat model Transformer dan memproses prediksi sentimen biner."""
 

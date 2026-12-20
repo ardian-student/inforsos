@@ -11,10 +11,12 @@ LABEL_COLORS = {
 }
 
 
+# Error validasi khusus untuk pembuatan WordCloud.
 class WordCloudError(ValueError):
     pass
 
 
+# Mencari path font bawaan matplotlib untuk dipakai menggambar WordCloud.
 def _font_path():
     try:
         from matplotlib import get_data_path
@@ -25,6 +27,7 @@ def _font_path():
         return None
 
 
+# Memvalidasi kata dan label, lalu merender WordCloud menjadi bytes gambar PNG.
 def render_wordcloud(label, words):
     if label not in LABEL_COLORS:
         raise WordCloudError('Label harus "Positif" atau "Negatif".')

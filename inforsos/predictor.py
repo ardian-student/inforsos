@@ -2,8 +2,9 @@ import time
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
+# Kelas predictor sederhana untuk memuat model dan menjalankan inferensi sentimen.
 class SentimentPredictor:
-    # Loads fine-tuned transformer model for inference in Django views
+    # Inisialisasi perangkat, lalu memuat tokenizer dan model dari path yang diberikan.
     def __init__(self, model_path="./results/final_model"):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         try:
@@ -15,6 +16,7 @@ class SentimentPredictor:
         except Exception:
             self.has_model = False
 
+    # Menjalankan prediksi sentimen; memakai fallback mock jika model belum termuat.
     def predict(self, text: str):
         start_time = time.time()
         if not self.has_model:
